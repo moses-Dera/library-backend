@@ -2,7 +2,25 @@ import User from "../models/user.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import { library } from '@fortawesome/fontawesome-svg-core';
+
+// Input validation helpers
+const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+};
+
+const sanitizeHtml = (str) => {
+    return str.replace(/[&<>"']/g, (match) => {
+        const escapeMap = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#x27;'
+        };
+        return escapeMap[match];
+    });
+};
 
 //signup
 const signup = async (req, res) => {
@@ -10,9 +28,23 @@ const signup = async (req, res) => {
 
 
         const { firstName, lastName, email, password} = req.body;
+        
+        // Input validation
         if(!firstName || !lastName || !email || !password){
             return res.status(400).json({
                 message:"all fields are required"
+            })
+        }
+        
+        if(!validateEmail(email)){
+            return res.status(400).json({
+                message:"invalid email format"
+            })
+        }
+        
+        if(password.length < 6){
+            return res.status(400).json({
+                message:"password must be at least 6 characters"
             })
         }
 
@@ -50,14 +82,14 @@ const signup = async (req, res) => {
                 <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 600;">Welcome to Our Library</h1>
             </div>
             <div style="padding: 30px;">
-                <p style="color: #374151; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Dear <strong>${firstName} ${lastName}</strong>,</p>
+                <p style="color: #374151; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Dear <strong>${sanitizeHtml(firstName)} ${sanitizeHtml(lastName)}</strong>,</p>
                 <p style="color: #374151; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Thank you for signing up to our library. We are excited to have you as a member of our community.</p>
                 
                 <div style="background: #f8fafc; border-left: 4px solid #3b82f6; padding: 20px; margin: 25px 0; border-radius: 4px;">
                     <p style="color: #1e40af; font-weight: 600; margin-bottom: 15px; font-size: 16px;">Your Login Credentials:</p>
                     <div style="background: white; padding: 15px; border-radius: 6px; border: 1px solid #e5e7eb;">
-                        <p style="margin: 8px 0; color: #374151;"><strong>Email:</strong> ${email}</p>
-                        <p style="margin: 8px 0; color: #374151;"><strong>Password:</strong> ${password}</p>
+                        <p style="margin: 8px 0; color: #374151;"><strong>Email:</strong> ${sanitizeHtml(email)}</p>
+                        <p style="margin: 8px 0; color: #374151;"><strong>Password:</strong> [Password provided separately]</p>
                     </div>
                 </div>
                 
@@ -84,8 +116,8 @@ const signup = async (req, res) => {
 
         res.status(201).json({ message: "User created successfully" });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Something went wrong" });
+        console.error('Signup error:', error.message);
+        res.status(500).json({ message: "Registration failed. Please try again." });
     }
 };
 
@@ -97,6 +129,12 @@ const login = async (req, res) => {
         if(!email || !password){
             return res.status(400).json({
                 message:"all fields are required"
+            })
+        }
+        
+        if(!validateEmail(email)){
+            return res.status(400).json({
+                message:"invalid email format"
             })
         }
         const user = await User.findOne({ email: email });
@@ -125,8 +163,8 @@ const login = async (req, res) => {
             token: token
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Something went wrong" });
+        console.error('Login error:', error.message);
+        res.status(500).json({ message: "Login failed. Please try again." });
     }
 };
 
@@ -140,8 +178,8 @@ const allUsers = async (req, res) => {
             users: users
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Something went wrong" });
+        console.error('Get users error:', error.message);
+        res.status(500).json({ message: "Failed to retrieve users." });
     }
 };
 
@@ -162,8 +200,8 @@ const singleUser = async (req, res) => {
             user: user
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Something went wrong" });
+        console.error('Get user error:', error.message);
+        res.status(500).json({ message: "Failed to retrieve user." });
     }
 };
 
@@ -173,13 +211,16 @@ const updateUser = async (req, res) => {
     try {
         const { id } = req.params;
         const { firstName, lastName, email, password, role} = req.body;
-        const user = await User.findByIdAndUpdate(id, {
-            firstName,
-            lastName,
-            email,
-            password,
-            role
-        }, { new: true });
+        
+        const updateData = { firstName, lastName, role };
+        if(email && validateEmail(email)) {
+            updateData.email = email;
+        }
+        if(password && password.length >= 6) {
+            updateData.password = bcrypt.hashSync(password, 10);
+        }
+        
+        const user = await User.findByIdAndUpdate(id, updateData, { new: true });
         if (!user) {
             return res.status(404).json({
                 message: "User not found"
@@ -190,8 +231,8 @@ const updateUser = async (req, res) => {
             user: user
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Something went wrong" });
+        console.error('Update user error:', error.message);
+        res.status(500).json({ message: "Failed to update user." });
     }
 };
 
@@ -211,8 +252,8 @@ const deleteUser = async (req, res) => {
             user: user
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Something went wrong" });
+        console.error('Delete user error:', error.message);
+        res.status(500).json({ message: "Failed to delete user." });
     }
 };
 

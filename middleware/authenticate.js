@@ -1,9 +1,6 @@
 import jwt from "jsonwebtoken";
 
 const authorize = (allowedRoles) => (req, res, next) => {
-  // console.log("Cookies in Request:", req.cookies.token);
-
-  // const token = req.headers.authorization?.split(" ")[1];
   const token = req.cookies?.token || null
 
   if (!token)
@@ -14,7 +11,6 @@ const authorize = (allowedRoles) => (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.SECRET_KEY);
     req.user = decoded;
-    // console.log("Decoded Token:", decoded);
 
     if (!allowedRoles.includes(req.user.role)) {
       return res
@@ -24,7 +20,7 @@ const authorize = (allowedRoles) => (req, res, next) => {
 
     next(); // Move to the next middleware or controller
   } catch (err) {
-    console.log("Token verification error:", err.message);
+    console.error("Token verification error:", err.message);
     if (err.name === "TokenExpiredError") {
       return res.status(401).json({ message: "Token expired" });
     }

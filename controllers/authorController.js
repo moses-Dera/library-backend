@@ -14,11 +14,10 @@ const getAuthors = async (req, res) => {
             authors: authors
         });
     } catch (error) {
-        console.log(error);
+        console.error('Get authors error:', error.message);
         res.status(500).json({
-            message: "Internal server error"
+            message: "Failed to retrieve authors"
         })
-        
     }
 };
 
@@ -38,9 +37,9 @@ const getAuthorById = async (req, res) => {
             author: author
         })
     } catch (error) {
-        console.log(error)
+        console.error('Get author error:', error.message)
         res.status(500).json({
-            message: "Internal server error"
+            message: "Failed to retrieve author"
         })
     }
 }
@@ -60,14 +59,14 @@ const postAuthor = async (req, res) => {
            birthDate,
            email
         })
-        res.status(200).json({
+        res.status(201).json({
             message: "Author created successfully",
             author: author
         })
     } catch (error) {
-        console.log(error)
+        console.error('Create author error:', error.message)
         res.status(500).json({
-            message: "Internal server error"
+            message: "Failed to create author"
         })
     }
 }
@@ -94,9 +93,9 @@ const updateAuthor = async (req, res) => {
             author: author
         })
     } catch (error) {
-        console.log(error)
+        console.error('Update author error:', error.message)
         res.status(500).json({
-            message: "Internal server error"
+            message: "Failed to update author"
         })
     }
 }
@@ -119,11 +118,10 @@ const deleteAuthor = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error)
+        console.error('Delete author error:', error.message)
         res.status(500).json({
-            message: "Internal server error"
+            message: "Failed to delete author"
         })
-
     }
 }
 

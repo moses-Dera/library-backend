@@ -14,9 +14,9 @@ const getAllBooks = async  (req, res) =>{
                 books:books     
             })
     } catch (error) {
-        console.log(error)
+        console.error('Get books error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to retrieve books"
         })
     }
 }
@@ -37,11 +37,10 @@ const getBookById = async (req, res) =>{
             book:book
         })
     } catch (error) {
-        console.log(error)  
+        console.error('Get book error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to retrieve book"
         })
-
     }
 }
 
@@ -61,15 +60,15 @@ const postBook = async (req, res) =>{
             published_date,
             author_id
         })
-        res.status(200).json({
+        res.status(201).json({
             message:"book created successfully",
             book:book
         })
         
     } catch (error) {
-        console.log(error)
+        console.error('Create book error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to create book"
         })
     }
 }    
@@ -96,9 +95,9 @@ const updateBook = async (req, res) =>{
             book:book
         })
     } catch (error) {
-        console.log(error)
+        console.error('Update book error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to update book"
         })
     }
 }
@@ -119,11 +118,10 @@ const deleteBook = async (req, res) =>{
         })
 
     } catch (error) {
-        console.log(error)
+        console.error('Delete book error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to delete book"
         })
-        
     }
 }
 
@@ -150,9 +148,9 @@ const borrowBook = async (req, res) =>{
             book:book
         })
     } catch (error) {
-        console.log(error)
+        console.error('Borrow book error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to borrow book"
         })
     }
 }
@@ -181,9 +179,9 @@ const returnBook = async (req, res) =>{
             book:book
         })
     } catch (error) {
-        console.log(error)
+        console.error('Return book error:', error.message)
         res.status(500).json({
-            message:"internal server error"
+            message:"Failed to return book"
         })
     }
 }
