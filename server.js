@@ -13,7 +13,7 @@ config()
 const port = process.env.PORT || 3600
 
 app.use(cors({
-    // origin:"https://localhost:5175",
+    origin:"https://localhost:5174",
     credentials:true
 }))
 

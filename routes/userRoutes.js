@@ -7,7 +7,7 @@ import {
     updateUser,
     deleteUser
 } from "../controllers/userController.js"
-import authorize from "../middleware/authenticate.js";
+import authorize from "../middleware/authorize.js";
 
 const router = e.Router();
 

@@ -48,8 +48,8 @@ const getBookById = async (req, res) =>{
 
 const postBook = async (req, res) =>{
     try {
-        let {title, isbn, published_date, author_id} = req.body
-        if(!title || !isbn || !published_date || !author_id){
+        let {title, isbn, published_date} = req.body
+        if(!title || !isbn || !published_date){
             return res.status(400).json({
                 message:"all fields are required"
             })
@@ -58,7 +58,7 @@ const postBook = async (req, res) =>{
             title,
             isbn,
             published_date,
-            author_id
+    
         })
         res.status(201).json({
             message:"book created successfully",
